@@ -1,15 +1,87 @@
 ---
-const images = ["/mru0.webp", "/mru.webp", "/mru1.webp", "/mru2.webp", "/mru3.webp", "/mru4.webp", "/mru5.webp"];
+// `position` keeps the faces in frame when a photo is cropped to fit the panel.
+const images = [
+  { src: "/mru0.webp", width: 1196, height: 2166, position: "50% 40%", alt: "Max in the passenger seat of a car with a toddler eating snacks on his lap" },
+  { src: "/mru.webp", width: 482, height: 584, position: "50% 30%", alt: "Max smiling next to a wide-eyed baby" },
+  { src: "/mru1.webp", width: 768, height: 1024, position: "50% 60%", alt: "Max and another hiker on a rocky summit above the ocean" },
+  { src: "/mru2.webp", width: 768, height: 1024, position: "50% 60%", alt: "Max in front of an arched wall of patterned tile" },
+  { src: "/mru3.webp", width: 501, height: 768, position: "50% 100%", alt: "Max standing below a tall red rock formation" },
+  { src: "/mru4.webp", width: 768, height: 1024, position: "50% 40%", alt: "Max in a kitchen carrying a very large dog" },
+  { src: "/mru5.webp", width: 1536, height: 2048, position: "50% 60%", alt: "Max and two friends in sunglasses, one leaning through a window frame" },
+];
+// Shuffled at build time, so the order changes with each deploy.
 const shuffled = images
   .map(value => ({ value, sort: Math.random() }))
   .sort((a, b) => a.sort - b.sort)
   .map(({ value }) => value);
 ---
 
-<div class="sm:w-1/4 w-1/2 carousel rounded-box lg:h-[40vh] h-[25vh]">
-  {shuffled.map((image) => (
-    <div class="carousel-item w-full">
-      <img src={image} alt="Max Ricketts-Uy" width="800" height="600" loading="lazy" class="w-full object-cover object-center h-full" />
-    </div>
-  ))}
-</div>
+<section data-carousel aria-roledescription="carousel" aria-label="Photos of Max">
+  <div
+    data-track
+    tabindex="0"
+    role="group"
+    aria-label="Photos, scroll sideways to see more"
+    class="flex aspect-square snap-x md:aspect-3/4 snap-mandatory overflow-x-auto rounded-2xl overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-red-500"
+  >
+    {shuffled.map(({ src, width, height, position, alt }, i) => (
+      <img
+        src={src}
+        alt={alt}
+        width={width}
+        height={height}
+        loading={i === 0 ? "eager" : "lazy"}
+        fetchpriority={i === 0 ? "high" : "auto"}
+        style={`object-position: ${position}`}
+        class="h-full w-full shrink-0 snap-center snap-always object-cover"
+      />
+    ))}
+  </div>
+
+  <div class="mt-2 flex justify-center">
+    {shuffled.map((_, i) => (
+      <button
+        type="button"
+        data-dot
+        aria-label={`Show photo ${i + 1} of ${shuffled.length}`}
+        aria-current={i === 0 ? "true" : undefined}
+        class="group grid h-8 w-6 cursor-pointer place-items-center rounded focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-red-500"
+      >
+        <span class="size-2 rounded-full bg-gray-500 transition-[width,background-color] group-hover:bg-white group-aria-[current=true]:w-4 group-aria-[current=true]:bg-white motion-reduce:transition-none" />
+      </button>
+    ))}
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-carousel]").forEach((carousel) => {
+    const track = carousel.querySelector<HTMLElement>("[data-track]")!;
+    const dots = [...carousel.querySelectorAll<HTMLButtonElement>("[data-dot]")];
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const update = () => {
+      const current = Math.round(track.scrollLeft / track.clientWidth);
+      dots.forEach((dot, i) => {
+        if (i === current) dot.setAttribute("aria-current", "true");
+        else dot.removeAttribute("aria-current");
+      });
+    };
+    const show = (index: number) => {
+      const target = Math.max(0, Math.min(index, dots.length - 1));
+      track.scrollTo({
+        left: target * track.clientWidth,
+        behavior: reducedMotion.matches ? "auto" : "smooth",
+      });
+    };
+
+    track.addEventListener("scroll", update, { passive: true });
+    track.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      const current = Math.round(track.scrollLeft / track.clientWidth);
+      show(current + (event.key === "ArrowRight" ? 1 : -1));
+    });
+    dots.forEach((dot, i) => dot.addEventListener("click", () => show(i)));
+    update();
+  });
+</script>
