@@ -5,31 +5,43 @@ import { Icon } from 'astro-icon/components';
 
 const socials = [
   { href: "https://www.github.com/MaxRickettsUy", label: "GitHub", icon: "simple-icons:github" },
-  { href: "https://www.linkedin.com/in/max-ricketts-uy", label: "LinkedIn", icon: "simple-icons:linkedin" },
+  { href: "https://www.linkedin.com/in/max-ricketts-uy", label: "LinkedIn", icon: "simple-icons:linkedin", note: "My only social media account" },
   { href: "https://m19y.dev", label: "m19y.dev", icon: "simple-icons:astro" },
   { href: "mailto:mrickettsuy@protonmail.com", label: "Email", icon: "lucide:mail", external: false },
 ];
 ---
 
 <Layout>
-  <div class="flex justify-center flex-col items-center h-screen gap-4">
-    <h1 class="text-3xl text-red-500 font-bold">hi, i'm max!</h1>
-    <Carousel />
-    <div class="flex items-center gap-2 text-sm text-gray-400 border border-gray-700 rounded-lg px-4 py-2 whitespace-nowrap">
-      <Icon name="lucide:info" class="size-4 shrink-0" />
-      <p>LinkedIn is my only social media account.</p>
+  <main class="grid min-h-svh content-center md:h-svh md:grid-cols-2 md:grid-rows-[minmax(0,1fr)]">
+    <div class="flex min-w-0 items-center justify-center px-6 pt-6 md:py-6">
+      {/* In two columns the photos are 3:4, so this width makes them about 75% of the screen height */}
+      <div class="w-[min(100%,max(56svh,12rem))]">
+        <Carousel />
+      </div>
     </div>
-    <div class="grid grid-cols-2 gap-3">
-      {socials.map(({ href, label, icon, external }) => (
-        <a
-          href={href}
-          {...external !== false ? { target: "_blank", rel: "noopener noreferrer" } : {}}
-          class="flex flex-row items-center gap-3 border border-gray-700 rounded-lg px-4 py-2 hover:border-red-500 transition-colors group"
-        >
-          <Icon name={icon} class="size-6 text-white group-hover:text-red-500 transition-colors shrink-0" />
-          <span class="text-sm text-gray-400 underline">{label}</span>
-        </a>
-      ))}
+    <div class="flex min-w-0 flex-col justify-center-safe gap-5 px-6 py-10 md:gap-6 md:overflow-y-auto md:px-[clamp(2rem,5vw,6rem)]">
+      <h1 class="text-[clamp(2.25rem,4vw,3.75rem)] leading-none font-bold tracking-tight text-red-500">hi, i'm max!</h1>
+      <nav aria-label="Links">
+        <ul class="flex flex-col">
+          {socials.map(({ href, label, icon, note, external }) => (
+            <li class="flex items-center">
+              <a
+                href={href}
+                {...external !== false ? { target: "_blank", rel: "noopener noreferrer" } : {}}
+                class="group flex items-center gap-4 rounded-lg py-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-red-500"
+              >
+                <Icon name={icon} class="size-6 shrink-0 transition-colors group-hover:text-red-500" />
+                <span class="text-lg underline decoration-gray-600 decoration-2 underline-offset-4 transition-colors group-hover:decoration-red-500">{label}</span>
+              </a>
+              {note && (
+                <span role="img" aria-label={note} title={note} class="p-1.5 text-gray-400 transition-colors hover:text-white">
+                  <Icon name="lucide:info" class="size-4" aria-hidden="true" />
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </nav>
     </div>
-  </div>
+  </main>
 </Layout>
